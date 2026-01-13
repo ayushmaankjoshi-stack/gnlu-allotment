@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>GNLU Allotment Checker</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f2f4f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .box {
+      background: white;
+      padding: 25px;
+      width: 360px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    button {
+      background: #0a7cff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    a {
+      color: #25D366;
+      text-decoration: none;
+    }
+    .note {
+      font-size: 12px;
+      color: gray;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>GNLU Allotment Checker</h2>
+
+  <input type="text" id="roll" placeholder="Enter CLAT Roll Number">
+  <button onclick="check()">Check Allotment</button>
+
+  <div class="result" id="result"></div>
+
+  <div class="note">
+    This is an unofficial student-run portal.<br>
+    Please verify with the official CLAT website.
+  </div>
+</div>
+
+<script>
+  const SHEET_ID = "PASTE_SHEET_ID_HERE";
+  const SHEET_NAME = "GNLU Allotment Round 1";
+
+  async function check() {
+    const roll = document.getElementById("roll").value.trim();
+    const result = document.getElementById("result");
+
+    if (!roll) {
+      result.innerHTML = "❌ Please enter roll number";
+      return;
+    }
+
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+    try {
+      const res = await fetch(url);
+      const text = await res.text();
+      const json = JSON.parse(text.substr(47).slice(0, -2));
+      const rows = json.table.rows;
+
+      let found = false;
+
+      rows.forEach(r => {
+        if (r.c[0] && r.c[0].v.toString() === roll) {
+          found = true;
+        }
+      });
+
+      if (found) {
+        result.innerHTML = `
+          🎉 Allotted to GNLU! <br><br>
+          <a href="https://chat.whatsapp.com/YOURGROUPLINK" target="_blank">
+            👉 Join WhatsApp Group
+          </a>
+        `;
+      } else {
+        result.innerHTML = "❌ Roll number not found in this round.";
+      }
+    } catch (e) {
+      result.innerHTML = "⚠️ Error loading allotment data.";
+    }
+  }
+</script>
+
+</body>
+</html>
